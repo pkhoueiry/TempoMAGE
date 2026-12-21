@@ -28,8 +28,7 @@ colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 import sklearn
 from sklearn.metrics import precision_recall_curve
 from sklearn.metrics import confusion_matrix, classification_report
-import tensorflow as tf 
-from tensorflow import keras
+import tf_keras as keras
 import tempoMAGE
 from tempoMAGE import tempoMAGE,set_metrics
 import load_data
@@ -38,7 +37,7 @@ from load_data import plot_prc, plot_roc, plot_cm, prepare_training_data
 METRICS = set_metrics()
 default_EPOCHS = 50
 BATCH_SIZE = 500
-early_stopping = tf.keras.callbacks.EarlyStopping(
+early_stopping = keras.callbacks.EarlyStopping(
     monitor='val_binary_crossentropy', 
     verbose=1,
     patience=5,

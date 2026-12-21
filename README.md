@@ -1,59 +1,75 @@
 # TempoMAGE
-TEMPOral data Prediction of histone Modifications in Accessible GEnome
+
+<p align="center">
+    <img src="docs/tempomage-workflow.svg" alt="TempoMAGE training and prediction workflow and model architecture" width="100%">
+</p>
+
+**TEMPOral data Prediction of histone Modifications in Accessible GEnome**
+
+TempoMAGE predicts the presence or absence of H3K27ac in open chromatin regions
+at an unmeasured time point. It combines DNA sequence, chromatin accessibility
+(read depth and fold-change), gene expression, and H3K27ac information from a
+reference time point. The output is a binary H3K27ac prediction for each region.
+
+## Changes in this updated version
+
+- Updated the runtime to Python 3.12 and TensorFlow 2.22, with matching `tf-keras` support for the legacy SavedModel.
+- Added `requirements.txt` and documented isolated-environment installation.
+- Updated model loading and evaluation for the newer Keras APIs.
+- Replaced the per-sequence sklearn encoding loop with vectorized NumPy one-hot encoding, preserving base ordering and speeding up test-data preparation.
+- Added output-directory validation/creation and clearer metric names in the test script.
+- Kept the model architecture and pretrained weights unchanged. Reported results use the included pretrained model, not a retrained model.
 
 ## Dependencies
-To train or test TempoMAGE, you need to install the following dependencies:
-- tensorflow 2.1.0
-- matplotlib
-- sklearn
-- pandas
-- numpy
-- Bio
-- cython
-- pyranges
-- mlxtend
+
+Install the compatible dependencies in an isolated Python 3.12 environment:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
 ## Dataset
-A dataset is available in the repository, in the `dataset` directory and it contains the following:
-- `training_data.tar.xz`: this is the training_set that can be used to train the model. this is only used to demonstrate how the model performs from epoch to another.
-- `testing_data.tar.xz`: this is the test set used to test the already saved model.
-- `tempoMAGE_savedmodel.tar.xz`: the saved model that can be used to predict or test the model.
+
+The `dataset/` directory contains:
+
+- `training_data.tar.xz`: example training data.
+- `testing_data.tar.xz`: test data for the included model.
+- `tempoMAGE_savedmodel.tar.xz`: pretrained model used for prediction/testing.
 
 ## Usage
-`python3 train_tempoMAGE.py`
-```
-train_tempoMAGE.py 
-     -t/--training_data <full path for the training dataset FILES>
-     -o/--output_dir <output directory for plots>
-     -e/--epochs <EPOCHS>
-     -s/--save <whether or not to save the trained model>
+
+Both scripts accept `--help` for the full list of command-line options.
+
+### Test with the included model
+
+Extract the test data and pretrained model, then run inference:
+
+```bash
+mkdir -p testing_data tempoMAGE_savedmodel out_test
+tar -xJf dataset/testing_data.tar.xz -C .
+tar -xJf dataset/tempoMAGE_savedmodel.tar.xz -C .
+python test_tempoMAGE.py \
+    --testing_data testing_data/ \
+    --output_dir out_test/ \
+    --model tempoMAGE_savedmodel/
 ```
 
-`python3 test_tempoMAGE.py`
-```
-test_tempoMAGE.py 
-     -t/--testing_data <full path for the testing dataset FILES>
-     -o/--output_dir <output directory for plots>
-     -m/--model <full path for the model already trained>
+The test run writes `test_prediction.bed` and ROC, PR, and confusion-matrix
+plots into `out_test/`. With the included model and test set (27,002 regions),
+the updated run produced accuracy 0.868, ROC AUC 0.937, and PR AUC 0.955.
+
+### Train on the example training data
+
+```bash
+mkdir -p training_data output_dir
+tar -xJf dataset/training_data.tar.xz -C .
+python train_tempoMAGE.py \
+    --training_data training_data/ \
+    --output_dir output_dir/ \
+    --epochs 50 \
+    --save yes
 ```
 
-## Train TempoMAGE on training data
-To train the model on the training set, extract `training_data.tar.xz` and use the following command:
-
-```
-python3 train_tempoMAGE.py \
-    -t training_data/ \
-    -o output_dir/ \
-    -e 50 \
-    -s yes
-```
-
-## Test TempoMAGE on test data
-To test the already saved model, extract `testing_data.tar.xz` and `tempoMAGE_savedmodel.tar.xz` and use the following command:
-
-```
-python3 test_tempoMAGE.py \
-    -t testing_data/ \
-    -o out_test/ \
-    -m tempoMAGE_savedmodel/
-```

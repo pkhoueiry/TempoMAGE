@@ -27,8 +27,7 @@ colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
 import sklearn
 from sklearn.metrics import precision_recall_curve
 from sklearn.metrics import confusion_matrix, classification_report
-import tensorflow as tf 
-from tensorflow import keras
+import tf_keras as keras
 import tempoMAGE
 from tempoMAGE import tempoMAGE,set_metrics
 import load_data
@@ -61,6 +60,10 @@ for opt, arg in opts:
     elif opt in ('-m', '--model'):
         modelpath = arg
 
+if not datapath or not plotpath or not modelpath:
+    raise SystemExit('Provide --testing_data, --output_dir, and --model.')
+os.makedirs(plotpath, exist_ok=True)
+
 
 # Load the test dataset
 print("Preparing test dataset... \n")
@@ -68,7 +71,9 @@ print("Preparing test dataset... \n")
 
 #Load tempoMAGE from saved model
 print("Loading tempoMAGE saved model \n")
-tempoMAGE= tf.keras.models.load_model(os.path.join(modelpath,'tempoMAGE_savedmodel'), compile=False)
+saved_model_path = (modelpath if os.path.isfile(os.path.join(modelpath, 'saved_model.pb'))
+                    else os.path.join(modelpath, 'tempoMAGE_savedmodel'))
+tempoMAGE = keras.models.load_model(saved_model_path, compile=False)
 tempoMAGE.compile(loss='binary_crossentropy',
                  optimizer=keras.optimizers.Adam(0.001),
                  metrics= METRICS)
@@ -77,10 +82,10 @@ tempoMAGE.compile(loss='binary_crossentropy',
 # get model predictions
 print("Running tempoMAGE predictions on test dataset \n")
 test_results = tempoMAGE.evaluate([seq_test, depth_test, exp_test, weight_test], y_test,
-                                  batch_size=BATCH_SIZE, verbose=1)
-test_results = np.around(test_results, decimals=3)
-for name, value in zip(tempoMAGE.metrics_names,test_results):
-  print(name, ': ', value)
+                                                                    batch_size=BATCH_SIZE, verbose=1, return_dict=True)
+test_results = {name: np.around(value, decimals=3) for name, value in test_results.items()}
+for name, value in test_results.items():
+    print(name, ': ', value)
 print()
 y_pred = tempoMAGE.predict([seq_test, depth_test, exp_test, weight_test], batch_size=BATCH_SIZE)
 y_pred = np.around(y_pred, decimals=2)
@@ -90,11 +95,12 @@ test_bed.to_csv(os.path.join(plotpath,"test_prediction.bed"), sep="\t",index=Fal
 
 # collect performance metrics 
 precision, recall, _ = sklearn.metrics.precision_recall_curve(y_test, y_pred)
-f1_score = 2*precision*recall/(precision+recall)
+f1_score = np.divide(2 * precision * recall, precision + recall,
+                     out=np.zeros_like(precision), where=(precision + recall) != 0)
 print("The f1_score is :" + str(f1_score))
 
 # plot auPRC 
-name = "auROC = " + str(test_results[9])
+name = "auPRC = " + str(test_results['PR_auc'])
 plot_prc(name, y_test,y_pred, color=colors[1], linestyle = "-")
 plt.plot(f1_score*100, label = "F1_score", color = colors[4], linestyle=":")
 plt.legend(loc='lower left')
@@ -102,7 +108,7 @@ plt.savefig(os.path.join(plotpath,"testdata_auPRC.pdf"))
 plt.close()
 
 # plot auROC
-name = "auROC = " + str(test_results[8])
+name = "auROC = " + str(test_results['ROC_auc'])
 plot_roc(name, y_test,y_pred, color=colors[0], linestyle = "-")
 plt.legend(loc='lower right')
 plt.savefig(os.path.join(plotpath,"testdata_auROC.pdf"))

@@ -1,10 +1,9 @@
 #!/usr/bin/python
 """ TempMAGE model architecture """
 
-import tensorflow as tf 
-from tensorflow import keras
-from tensorflow.keras import layers 
-from tensorflow.keras.layers import Conv2D,MaxPool2D,Flatten,Conv1D,MaxPooling1D,Dense,Dropout
+import tensorflow as tf
+import tf_keras as keras
+from tf_keras import layers
 
 def set_metrics():
     """ metrics used to evaluate the model's perfromance """
@@ -18,26 +17,26 @@ def set_metrics():
         keras.metrics.Recall(name='recall'),
         keras.metrics.AUC(name='ROC_auc'),
         keras.metrics.AUC(name='PR_auc', curve = "PR"),
-        keras.losses.BinaryCrossentropy(from_logits=True, name='binary_crossentropy')
+        keras.metrics.BinaryCrossentropy(from_logits=False, name='binary_crossentropy')
     ]
     return METRICS
 
 
 def tempoMAGE(metrics, output_bias= None):
     if output_bias is not None:
-        output_bias = tf.keras.initializers.Constant(output_bias)
+        output_bias = keras.initializers.Constant(output_bias)
 
     seq_input = keras.Input(shape=(400,5,1), name='sequence_conv')
     x = keras.layers.Conv2D(filters=32, kernel_size=(10,5), padding='valid', activation='relu',
-                           kernel_regularizer=tf.keras.regularizers.l2(0.0001))(seq_input)
+                           kernel_regularizer=keras.regularizers.l2(0.0001))(seq_input)
     x = keras.layers.MaxPooling2D(pool_size=(2,1))(x)
 
     x = keras.layers.Conv2D(filters=64, kernel_size=(2,1), padding='valid', activation='relu',
-                           kernel_regularizer=tf.keras.regularizers.l2(0.0005))(x)
+                           kernel_regularizer=keras.regularizers.l2(0.0005))(x)
     x = keras.layers.MaxPooling2D(pool_size=(2,1))(x)
 
     x = keras.layers.Conv2D(filters=128, kernel_size=(2,1), padding='valid', activation='relu',
-                          kernel_regularizer=tf.keras.regularizers.l2(0.0005) )(x)
+                          kernel_regularizer=keras.regularizers.l2(0.0005) )(x)
     x = keras.layers.MaxPooling2D(pool_size=(2,1))(x)
 
     sequence_features = keras.layers.Flatten()(x)
@@ -45,15 +44,15 @@ def tempoMAGE(metrics, output_bias= None):
     
     depth_input = keras.Input(shape=(400,1), name= 'depth')
     x = keras.layers.Conv1D(filters= 32, kernel_size=(5), padding='valid', activation='relu',
-                           kernel_regularizer=tf.keras.regularizers.l2(0.0001))(depth_input)
+                           kernel_regularizer=keras.regularizers.l2(0.0001))(depth_input)
     x = keras.layers.MaxPooling1D(pool_size=(2))(x)
 
     x = keras.layers.Conv1D(filters= 64, kernel_size=(2), padding='valid', activation='relu',
-                           kernel_regularizer=tf.keras.regularizers.l2(0.0005))(x)
+                           kernel_regularizer=keras.regularizers.l2(0.0005))(x)
     x = keras.layers.MaxPooling1D(pool_size=(2))(x)
 
     x = keras.layers.Conv1D(filters= 128, kernel_size=(2), padding='valid', activation='relu',
-                           kernel_regularizer=tf.keras.regularizers.l2(0.0005))(x)
+                           kernel_regularizer=keras.regularizers.l2(0.0005))(x)
     x = keras.layers.MaxPooling1D(pool_size=(2))(x)
 
     depth_features = keras.layers.Flatten()(x)
@@ -73,7 +72,7 @@ def tempoMAGE(metrics, output_bias= None):
     
     x = layers.concatenate([conv_dense, data_dense])
     x = keras.layers.Dense(128, activation = 'relu',
-                         kernel_regularizer=tf.keras.regularizers.l2(0.0005))(x)
+                         kernel_regularizer=keras.regularizers.l2(0.0005))(x)
     x = keras.layers.Dropout(0.3)(x)
 
     seq_pred = keras.layers.Dense(1, activation='sigmoid',bias_initializer= output_bias)(x)
