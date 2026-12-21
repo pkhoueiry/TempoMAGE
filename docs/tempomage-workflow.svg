@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" role="img" aria-labelledby="title desc">
+  <title id="title">TempoMAGE training and prediction workflow</title>
+  <desc id="desc">The top panel compares training and prediction inputs. The lower panel shows sequence, read depth, expression, and reference H3K27ac inputs flowing through convolutional and fully connected layers to a binary H3K27ac prediction.</desc>
+  <defs>
+    <linearGradient id="blue" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b9def3"/><stop offset="1" stop-color="#4d9ac8"/></linearGradient>
+    <linearGradient id="green" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#c6e7c7"/><stop offset="1" stop-color="#57a966"/></linearGradient>
+    <linearGradient id="orange" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffe0ca"/><stop offset="1" stop-color="#ed8950"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#34495e"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#253746} .title{font-size:28px;font-weight:700}.section{font-size:23px;font-weight:700}.label{font-size:18px;font-weight:600}.small{font-size:15px}.tiny{font-size:13px}.line{stroke:#34495e;stroke-width:3;fill:none}.flow{stroke:#718096;stroke-width:5;fill:none;marker-end:url(#arrow)}.conv{fill:url(#blue);stroke:#326987;stroke-width:2}.pool{fill:url(#green);stroke:#36794a;stroke-width:2}.data{fill:url(#orange);stroke:#b96032;stroke-width:2}.dense{fill:#e9eff5;stroke:#8796a5;stroke-width:2}
+    </style>
+  </defs>
+  <rect width="1600" height="920" fill="#fff"/>
+  <text x="36" y="42" class="title">TempoMAGE: temporal H3K27ac prediction</text>
+
+  <!-- Panel A: input/output workflow -->
+  <rect x="26" y="60" width="1548" height="214" rx="18" fill="#f7f9fb" stroke="#d7e0e8"/>
+  <text x="45" y="94" class="section">A</text>
+  <text x="390" y="94" text-anchor="middle" class="section">Train</text>
+  <text x="1080" y="94" text-anchor="middle" class="section">Predict</text>
+  <rect x="90" y="108" width="600" height="140" rx="20" fill="#d5eafa"/>
+  <rect x="825" y="108" width="550" height="140" rx="20" fill="#ffe0d1"/>
+  <text x="110" y="139" class="label">Observed training time points</text>
+  <text x="110" y="166" class="small">Reference (t-ref) and target (t-train)</text>
+  <text x="110" y="191" class="small">DNA sequence · read depth and fold-change</text>
+  <text x="110" y="216" class="small">Gene expression · H3K27ac at t-train and t-ref</text>
+  <text x="845" y="139" class="label">Time point to predict</text>
+  <text x="845" y="166" class="small">Reference (t-ref) and target (t-predict)</text>
+  <text x="845" y="191" class="small">DNA sequence · read depth and fold-change</text>
+  <text x="845" y="216" class="small">Gene expression · H3K27ac at t-ref</text>
+  <path d="M700 178H800" class="line" marker-end="url(#arrow)"/>
+  <path d="M1385 178H1450" class="line" marker-end="url(#arrow)"/>
+  <rect x="1454" y="122" width="102" height="112" rx="14" fill="#f8b8b2" stroke="#d77b73" stroke-width="2"/>
+  <text x="1505" y="153" text-anchor="middle" class="label">Output</text>
+  <text x="1505" y="180" text-anchor="middle" class="small">H3K27ac</text>
+  <text x="1505" y="202" text-anchor="middle" class="small">Yes / No</text>
+
+  <!-- Panel B: model architecture -->
+  <rect x="26" y="294" width="1548" height="584" rx="18" fill="#f7f9fb" stroke="#d7e0e8"/>
+  <text x="45" y="332" class="section">B</text>
+  <text x="176" y="332" class="label">Input data</text>
+  <text x="610" y="332" class="label">Convolutional feature extraction</text>
+  <text x="1173" y="332" class="label">Fully connected layers</text>
+  <text x="1490" y="332" text-anchor="middle" class="label">H3K27ac</text>
+
+  <!-- Input cards -->
+  <rect x="58" y="356" width="310" height="120" rx="12" fill="#fff" stroke="#cbd5df"/>
+  <text x="76" y="382" class="label">a · DNA sequence</text>
+  <text x="76" y="405" class="small">400 bp one-hot encoded (A/C/G/T/N)</text>
+  <g transform="translate(80 420)">
+    <rect x="0" y="0" width="20" height="20" fill="#f7d8d1"/><rect x="23" y="0" width="20" height="20" fill="#f7d8d1"/><rect x="46" y="0" width="20" height="20" fill="#c84032"/><rect x="69" y="0" width="20" height="20" fill="#f7d8d1"/><rect x="92" y="0" width="20" height="20" fill="#f7d8d1"/><rect x="115" y="0" width="20" height="20" fill="#f7d8d1"/><rect x="138" y="0" width="20" height="20" fill="#f7d8d1"/><rect x="161" y="0" width="20" height="20" fill="#c84032"/><rect x="184" y="0" width="20" height="20" fill="#f7d8d1"/><rect x="207" y="0" width="20" height="20" fill="#f7d8d1"/><rect x="230" y="0" width="20" height="20" fill="#f7d8d1"/>
+  </g>
+  <rect x="58" y="488" width="310" height="116" rx="12" fill="#fff" stroke="#cbd5df"/>
+  <text x="76" y="516" class="label">b · Chromatin accessibility</text>
+  <text x="76" y="539" class="small">Read-depth profile (400 bp)</text>
+  <path d="M80 582V552 M80 582H344" stroke="#425466" stroke-width="2"/>
+  <path d="M84 580 94 575 104 568 114 572 124 551 134 560 144 546 154 552 164 543 174 557 184 539 194 548 204 530 214 540 224 551 234 535 244 542 254 555 264 548 274 563 284 550 294 570 304 556 314 574 324 565 334 578" fill="none" stroke="#2d7189" stroke-width="3"/>
+  <rect x="58" y="616" width="310" height="104" rx="12" fill="#fff" stroke="#cbd5df"/>
+  <text x="76" y="644" class="label">c · Gene expression</text>
+  <text x="76" y="668" class="small">20 expression features</text>
+  <path d="M82 698H338" stroke="#b6c4d1" stroke-width="3" stroke-dasharray="3 8"/>
+  <rect x="58" y="732" width="310" height="108" rx="12" fill="#fff" stroke="#cbd5df"/>
+  <text x="76" y="760" class="label">d · Reference information</text>
+  <text x="76" y="784" class="small">H3K27ac state at t-ref × fold-change</text>
+  <text x="76" y="809" class="tiny">Used with the target-time inputs</text>
+
+  <!-- Sequence/depth conv branches -->
+  <path d="M368 416H405" class="flow"/><path d="M368 546H405" class="flow"/>
+  <rect x="410" y="370" width="116" height="80" rx="8" class="conv"/><text x="468" y="399" text-anchor="middle" class="small">Conv2D</text><text x="468" y="423" text-anchor="middle" class="tiny">32 filters</text>
+  <rect x="540" y="382" width="88" height="56" rx="8" class="pool"/><text x="584" y="416" text-anchor="middle" class="tiny">Max pool</text>
+  <rect x="642" y="370" width="116" height="80" rx="8" class="conv"/><text x="700" y="399" text-anchor="middle" class="small">Conv2D</text><text x="700" y="423" text-anchor="middle" class="tiny">64 filters</text>
+  <rect x="772" y="382" width="88" height="56" rx="8" class="pool"/><text x="816" y="416" text-anchor="middle" class="tiny">Max pool</text>
+  <rect x="874" y="370" width="116" height="80" rx="8" class="conv"/><text x="932" y="399" text-anchor="middle" class="small">Conv2D</text><text x="932" y="423" text-anchor="middle" class="tiny">128 filters</text>
+  <rect x="1004" y="382" width="88" height="56" rx="8" class="pool"/><text x="1048" y="416" text-anchor="middle" class="tiny">Max pool</text>
+  <path d="M526 410H538 M628 410H640 M758 410H770 M860 410H872 M990 410H1002 M1092 410H1122" class="flow"/>
+
+  <rect x="410" y="500" width="116" height="80" rx="8" class="conv"/><text x="468" y="529" text-anchor="middle" class="small">Conv1D</text><text x="468" y="553" text-anchor="middle" class="tiny">32 filters</text>
+  <rect x="540" y="512" width="88" height="56" rx="8" class="pool"/><text x="584" y="546" text-anchor="middle" class="tiny">Max pool</text>
+  <rect x="642" y="500" width="116" height="80" rx="8" class="conv"/><text x="700" y="529" text-anchor="middle" class="small">Conv1D</text><text x="700" y="553" text-anchor="middle" class="tiny">64 filters</text>
+  <rect x="772" y="512" width="88" height="56" rx="8" class="pool"/><text x="816" y="546" text-anchor="middle" class="tiny">Max pool</text>
+  <rect x="874" y="500" width="116" height="80" rx="8" class="conv"/><text x="932" y="529" text-anchor="middle" class="small">Conv1D</text><text x="932" y="553" text-anchor="middle" class="tiny">128 filters</text>
+  <rect x="1004" y="512" width="88" height="56" rx="8" class="pool"/><text x="1048" y="546" text-anchor="middle" class="tiny">Max pool</text>
+  <path d="M526 540H538 M628 540H640 M758 540H770 M860 540H872 M990 540H1002 M1092 540H1122" class="flow"/>
+
+  <!-- Dense branches and output -->
+  <path d="M368 668H1122" class="flow"/><path d="M368 786H1122" class="flow"/>
+  <rect x="1128" y="382" width="54" height="64" rx="7" class="dense"/><rect x="1128" y="512" width="54" height="64" rx="7" class="dense"/><rect x="1128" y="638" width="54" height="64" rx="7" class="dense"/><rect x="1128" y="756" width="54" height="64" rx="7" class="dense"/>
+  <text x="1155" y="420" text-anchor="middle" class="tiny">Flatten</text><text x="1155" y="550" text-anchor="middle" class="tiny">Flatten</text><text x="1155" y="676" text-anchor="middle" class="tiny">Flatten</text><text x="1155" y="794" text-anchor="middle" class="tiny">Flatten</text>
+  <rect x="1210" y="474" width="118" height="182" rx="12" fill="#e6eef7" stroke="#aebdca" stroke-width="2"/>
+  <text x="1269" y="503" text-anchor="middle" class="small">Concatenate</text>
+  <g fill="#76a6d8" stroke="#3a6590"><circle cx="1242" cy="536" r="8"/><circle cx="1270" cy="536" r="8"/><circle cx="1298" cy="536" r="8"/><circle cx="1242" cy="566" r="8"/><circle cx="1270" cy="566" r="8"/><circle cx="1298" cy="566" r="8"/><circle cx="1242" cy="596" r="8"/><circle cx="1270" cy="596" r="8"/><circle cx="1298" cy="596" r="8"/></g>
+  <path d="M1182 414 1210 520 M1182 544 1210 544 M1182 670 1210 610 M1182 788 1210 640" class="line"/>
+  <path d="M1328 565H1360" class="flow"/>
+  <rect x="1366" y="482" width="78" height="166" rx="12" fill="#e6eef7" stroke="#aebdca" stroke-width="2"/>
+  <text x="1405" y="510" text-anchor="middle" class="tiny">Dense</text>
+  <g fill="#76a6d8" stroke="#3a6590"><circle cx="1405" cy="540" r="9"/><circle cx="1405" cy="570" r="9"/><circle cx="1405" cy="600" r="9"/><circle cx="1405" cy="630" r="9"/></g>
+  <path d="M1444 565H1472" class="flow"/>
+  <rect x="1478" y="492" width="74" height="146" rx="14" fill="#f6b6b0" stroke="#d77b73" stroke-width="2"/>
+  <text x="1515" y="523" text-anchor="middle" class="tiny">Sigmoid</text>
+  <circle cx="1515" cy="566" r="17" fill="#e9514f" stroke="#a83232" stroke-width="2"/>
+  <text x="1515" y="607" text-anchor="middle" class="tiny">Yes / No</text>
+
+  <!-- Legend -->
+  <rect x="420" y="846" width="24" height="18" rx="3" class="data"/><text x="452" y="861" class="tiny">Data input</text>
+  <rect x="560" y="846" width="24" height="18" rx="3" class="conv"/><text x="592" y="861" class="tiny">Convolution</text>
+  <rect x="724" y="846" width="24" height="18" rx="3" class="pool"/><text x="756" y="861" class="tiny">Max pooling</text>
+  <rect x="900" y="846" width="24" height="18" rx="3" class="dense"/><text x="932" y="861" class="tiny">Flatten / dense layers</text>
+  <circle cx="1130" cy="855" r="9" fill="#e9514f" stroke="#a83232" stroke-width="2"/><text x="1148" y="861" class="tiny">Binary classification</text>
+</svg>

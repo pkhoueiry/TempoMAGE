@@ -19,7 +19,6 @@ from sklearn.metrics import roc_curve
 from sklearn.metrics import roc_auc_score
 from sklearn.metrics import precision_recall_curve
 from sklearn.metrics import confusion_matrix, classification_report
-from sklearn.preprocessing import LabelEncoder, OneHotEncoder
 from sklearn.model_selection import train_test_split
 import mlxtend
 from mlxtend.plotting import plot_confusion_matrix
@@ -35,13 +34,8 @@ def string_to_array(my_string):
 
 def one_hot_encoder(my_array):
     """ One-hot encoding for sequence input data"""
-    label_encoder = LabelEncoder()
-    label_encoder.fit(np.array(['z','a','c','g','t']))
-    integer_encoded = label_encoder.transform(my_array)
-    onehot_encoder = OneHotEncoder(sparse=False, dtype=int, categories=[([0,1,2,3,4])])
-    integer_encoded = integer_encoded.reshape(len(integer_encoded), 1)
-    onehot_encoded = onehot_encoder.fit_transform(integer_encoded)   
-    return onehot_encoded
+    alphabet = np.array(['a', 'c', 'g', 't', 'z'])
+    return np.eye(5, dtype=np.int8)[np.searchsorted(alphabet, my_array)]
 
 def load_sequence_data(inputPath, sequenceFile):
     """ Load, encode, and parse sequence and label data """
@@ -51,9 +45,13 @@ def load_sequence_data(inputPath, sequenceFile):
     total = neg + pos
     print('dataset Info:\n Total samples: {}\n Positive Tiles: {}({:.2f}% of total)\n'.format(
         total, pos, 100 * pos / total))
-    onehot = np.empty([sequences.shape[0],len(sequences['seq'][1]),5]) #dimension=[no.sequences,len.sequence,onehotencoding]
-    for row in range(sequences.shape[0]):
-        onehot[row] = one_hot_encoder(string_to_array(sequences.seq[row]))
+    normalized_sequences = sequences['seq'].str.lower().str.replace(
+        r'[^acgt]', 'z', regex=True)
+    sequence_chars = np.array([list(sequence) for sequence in normalized_sequences], dtype='U1')
+    # LabelEncoder's alphabet order was a, c, g, t, z; preserve that order.
+    alphabet = np.array(['a', 'c', 'g', 't', 'z'])
+    encoded_sequences = np.searchsorted(alphabet, sequence_chars)
+    onehot = np.eye(5, dtype=np.float32)[encoded_sequences]
     seq_data= onehot.reshape(onehot.shape[0],len(sequences['seq'][1]),5,1)
     seq_labels = sequences['label']
     return seq_data, seq_labels

@@ -1,0 +1,9 @@
+tensorflow==2.22.0
+tf-keras==2.22.0
+numpy<2.3
+pandas
+matplotlib
+scikit-learn
+biopython
+pyranges
+mlxtend
